@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flip Style Digital Clock</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@700&display=swap');
+
+    /* Reset and base */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #000000, #0a0a0a);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Roboto Mono', monospace;
+      user-select: none;
+    }
+    .clock {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+      border: 1px solid #333;
+    }
+    
+    .time-section {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+    
+    .date-section {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .flip-card {
+      background-color: #111;
+      border-radius: 12px;
+      width: 100px;
+      height: 130px;
+      perspective: 800px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.8);
+      position: relative;
+      overflow: visible;
+      will-change: transform;
+      transform-style: preserve-3d;
+    }
+    
+    .date-card {
+      background-color: #111;
+      border-radius: 12px;
+      width: 80px;
+      height: 100px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.8);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .flip-card .top,
+    .flip-card .bottom {
+      width: 100%;
+      height: 50%;
+      line-height: 64px;
+      font-size: 66px;
+      color: #fff;
+      background-color: #111;
+      border-radius: 12px 12px 0 0;
+      text-align: center;
+      position: relative;
+      z-index: 5;
+      box-shadow: inset 0 -4px 12px rgba(0,0,0,0.8);
+      backface-visibility: hidden;
+      will-change: transform;
+      transform: translateZ(0);
+    }
+    
+    .date-card .date-number {
+      font-size: 50px;
+      color: #fff;
+      text-align: center;
+      font-weight: bold;
+    }
+    .flip-card .bottom {
+      border-radius: 0 0 12px 12px;
+      box-shadow: inset 0 4px 12px rgba(0,0,0,0.8);
+      line-height: 62px;
+    }
+    
+
+    .flip-card .bottom::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: 8%;
+      width: 84%;
+      height: 3px;
+      background: #000;
+      filter: brightness(2.5);
+      pointer-events: none;
+      border-radius: 2px;
+    }
+    /* Middle flip half covering the split */
+    .flip-card .middle,
+    .date-card .middle {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: #000;
+      z-index: 10;
+      filter: brightness(3);
+      box-shadow: 0 0 8px rgba(255,255,255,0.1);
+    }
+
+    /* Flip animations */
+    .flip-card .flip-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      line-height: 64px;
+      font-size: 66px;
+      background: linear-gradient(135deg, #1a1a1a, #0f0f0f);
+      border-radius: 12px 12px 0 0;
+      text-align: center;
+      color: #fff;
+      transform-origin: bottom center;
+      backface-visibility: hidden;
+      box-shadow: inset 0 -4px 12px rgba(0,0,0,0.8), 0 2px 8px rgba(0,0,0,0.6);
+      z-index: 15;
+      animation-fill-mode: forwards;
+      will-change: transform;
+      transform: translateZ(0);
+    }
+    
+    .date-card .flip-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      line-height: 48px;
+      font-size: 50px;
+      background: linear-gradient(135deg, #1a1a1a, #0f0f0f);
+      border-radius: 12px 12px 0 0;
+      text-align: center;
+      color: #fff;
+      transform-origin: bottom center;
+      backface-visibility: hidden;
+      box-shadow: inset 0 -4px 12px rgba(0,0,0,0.8), 0 2px 8px rgba(0,0,0,0.6);
+      z-index: 15;
+      animation-fill-mode: forwards;
+      will-change: transform;
+      transform: translateZ(0);
+    }
+    .flip-card .flip-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      line-height: 64px;
+      font-size: 66px;
+      background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+      border-radius: 0 0 12px 12px;
+      text-align: center;
+      color: #fff;
+      transform-origin: top center;
+      backface-visibility: hidden;
+      box-shadow: inset 0 4px 12px rgba(0,0,0,0.8), 0 -2px 8px rgba(0,0,0,0.6);
+      z-index: 15;
+      animation-fill-mode: forwards;
+      will-change: transform;
+      transform: translateZ(0);
+    }
+    
+    .date-card .flip-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      line-height: 48px;
+      font-size: 50px;
+      background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+      border-radius: 0 0 12px 12px;
+      text-align: center;
+      color: #fff;
+      transform-origin: top center;
+      backface-visibility: hidden;
+      box-shadow: inset 0 4px 12px rgba(0,0,0,0.8), 0 -2px 8px rgba(0,0,0,0.6);
+      z-index: 15;
+      animation-fill-mode: forwards;
+      will-change: transform;
+      transform: translateZ(0);
+    }
+
+    /* Flip up animation - optimized for performance */
+    @keyframes flipUpTop {
+      0% {
+        transform: rotateX(0deg) translateZ(0);
+      }
+      100% {
+        transform: rotateX(-90deg) translateZ(0);
+      }
+    }
+    /* Flip down animation - optimized for performance */
+    @keyframes flipDownBottom {
+      0% {
+        transform: rotateX(90deg) translateZ(0);
+      }
+      100% {
+        transform: rotateX(0deg) translateZ(0);
+      }
+    }
+
+    /* AM/PM indicator styles */
+    .am-pm {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-right: 25px;
+      align-self: center;
+    }
+    .am-pm span {
+      font-size: 28px;
+      font-weight: bold;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background-color: #111;
+      color: #444;
+      transition: all 0.3s ease;
+      text-align: center;
+      min-width: 60px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+    }
+    .am-pm span.active {
+      background: linear-gradient(135deg, #4CAF50, #45a049);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(76, 175, 80, 0.5);
+    }
+    
+    /* Date labels */
+    .date-label {
+      font-size: 14px;
+      color: #888;
+      text-align: center;
+      margin-bottom: 5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+  </style>
+</head>
+<body>
+  <div class="clock" role="timer" aria-live="polite" aria-label="Digital clock showing current time and date">
+    <div class="time-section">
+      <div class="am-pm" aria-label="AM/PM indicator">
+        <span class="am">AM</span>
+        <span class="pm">PM</span>
+      </div>
+      <div class="flip-card" aria-label="Hours">
+        <div class="top">00</div>
+        <div class="flip-top"></div>
+        <div class="flip-bottom"></div>
+        <div class="bottom">00</div>
+        <div class="middle"></div>
+      </div>
+      <div class="flip-card" aria-label="Minutes">
+        <div class="top">00</div>
+        <div class="flip-top"></div>
+        <div class="flip-bottom"></div>
+        <div class="bottom">00</div>
+        <div class="middle"></div>
+      </div>
+      <div class="flip-card" aria-label="Seconds">
+        <div class="top">00</div>
+        <div class="flip-top"></div>
+        <div class="flip-bottom"></div>
+        <div class="bottom">00</div>
+        <div class="middle"></div>
+      </div>
+    </div>
+    
+    <div class="date-section">
+      <div class="date-group">
+        <div class="date-label">Month</div>
+        <div class="date-card" aria-label="Month">
+          <div class="top">01</div>
+          <div class="flip-top"></div>
+          <div class="flip-bottom"></div>
+          <div class="bottom">01</div>
+          <div class="middle"></div>
+        </div>
+      </div>
+      <div class="date-group">
+        <div class="date-label">Day</div>
+        <div class="date-card" aria-label="Day">
+          <div class="top">01</div>
+          <div class="flip-top"></div>
+          <div class="flip-bottom"></div>
+          <div class="bottom">01</div>
+          <div class="middle"></div>
+        </div>
+      </div>
+      <div class="date-group">
+        <div class="date-label">Year</div>
+        <div class="date-card" aria-label="Year">
+          <div class="top">24</div>
+          <div class="flip-top"></div>
+          <div class="flip-bottom"></div>
+          <div class="bottom">24</div>
+          <div class="middle"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Utility: pad single digit with leading zero
+    function pad(val) {
+      return val < 10 ? '0' + val : val.toString();
+    }
+
+    class FlipCard {
+      constructor(element) {
+        this.element = element;
+        this.top = element.querySelector('.top');
+        this.bottom = element.querySelector('.bottom');
+        this.flipTop = element.querySelector('.flip-top');
+        this.flipBottom = element.querySelector('.flip-bottom');
+        this.currentValue = null;
+        this.isFlipping = false;
+      }
+
+             flipTo(newValue) {
+         if (newValue === this.currentValue || this.isFlipping) return;
+         this.isFlipping = true;
+
+         // Use requestAnimationFrame for smooth animation
+         requestAnimationFrame(() => {
+           // Set up flip top with current value and animate upward
+           this.flipTop.textContent = this.currentValue !== null ? this.currentValue : newValue;
+           this.flipTop.style.animation = 'flipUpTop 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards';
+         });
+
+         // When top half finishes flipping
+         this.flipTop.addEventListener('animationend', () => {
+           // Set top static number to the new value
+           this.top.textContent = newValue;
+
+           // Use requestAnimationFrame for smooth transition
+           requestAnimationFrame(() => {
+             // Set bottom flip with new value and animate downward
+             this.flipBottom.textContent = newValue;
+             this.flipBottom.style.animation = 'flipDownBottom 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards';
+           });
+         }, { once: true });
+
+         // When bottom half animation finishes
+         this.flipBottom.addEventListener('animationend', () => {
+           // Set bottom static number to new value
+           this.bottom.textContent = newValue;
+
+           // Clear animation styles for next animation
+           this.flipTop.style.animation = '';
+           this.flipBottom.style.animation = '';
+
+           this.currentValue = newValue;
+           this.isFlipping = false;
+         }, { once: true });
+       }
+
+      initialize(initialValue) {
+        this.currentValue = initialValue;
+        this.top.textContent = initialValue;
+        this.bottom.textContent = initialValue;
+        this.flipTop.textContent = initialValue;
+        this.flipBottom.textContent = initialValue;
+      }
+    }
+
+    // Collect all flip cards in hours, minutes, seconds order
+    const clockElements = document.querySelectorAll('.time-section .flip-card');
+    const hourCard = new FlipCard(clockElements[0]);
+    const minCard = new FlipCard(clockElements[1]);
+    const secCard = new FlipCard(clockElements[2]);
+    
+    // Collect date cards
+    const dateElements = document.querySelectorAll('.date-section .date-card');
+    const monthCard = new FlipCard(dateElements[0]);
+    const dayCard = new FlipCard(dateElements[1]);
+    const yearCard = new FlipCard(dateElements[2]);
+
+    // Cache DOM elements for better performance
+    const amElement = document.querySelector('.am');
+    const pmElement = document.querySelector('.pm');
+    
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = pad(now.getMinutes());
+      const seconds = pad(now.getSeconds());
+      const isPM = hours >= 12;
+      
+      // Convert to 12-hour format
+      hours = hours === 0 ? 12 : hours > 12 ? hours - 12 : hours;
+      const hours12 = pad(hours);
+      
+      // Get date components
+      const month = pad(now.getMonth() + 1); // getMonth() returns 0-11
+      const day = pad(now.getDate());
+      const year = now.getFullYear().toString().slice(-2); // Get last 2 digits
+
+      // Use requestAnimationFrame for smooth updates
+      requestAnimationFrame(() => {
+        hourCard.flipTo(hours12);
+        minCard.flipTo(minutes);
+        secCard.flipTo(seconds);
+        
+        // Update date cards
+        monthCard.flipTo(month);
+        dayCard.flipTo(day);
+        yearCard.flipTo(year);
+        
+        // Update AM/PM indicator
+        amElement.classList.toggle('active', !isPM);
+        pmElement.classList.toggle('active', isPM);
+      });
+    }
+
+    // Initialize clock with current time immediately
+    (function init() {
+      const now = new Date();
+      let hours = now.getHours();
+      const isPM = hours >= 12;
+      
+      // Convert to 12-hour format
+      hours = hours === 0 ? 12 : hours > 12 ? hours - 12 : hours;
+      const hours12 = pad(hours);
+      
+      // Get date components
+      const month = pad(now.getMonth() + 1);
+      const day = pad(now.getDate());
+      const year = now.getFullYear().toString().slice(-2);
+      
+      hourCard.initialize(hours12);
+      minCard.initialize(pad(now.getMinutes()));
+      secCard.initialize(pad(now.getSeconds()));
+      
+      // Initialize date cards
+      monthCard.initialize(month);
+      dayCard.initialize(day);
+      yearCard.initialize(year);
+      
+      // Initialize AM/PM indicator
+      amElement.classList.toggle('active', !isPM);
+      pmElement.classList.toggle('active', isPM);
+    })();
+
+    // Optimized timing mechanism for better synchronization
+    function startClock() {
+      const now = new Date();
+      const delay = 1000 - now.getMilliseconds();
+      
+      setTimeout(() => {
+        updateClock();
+        setInterval(updateClock, 1000);
+      }, delay);
+    }
+    
+    // Start the clock
+    startClock();
+  </script>
+</body>
+</html>
